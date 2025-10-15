@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kantin Ibu Erny Sangari</title>
+  <style>
+    :root{--primary:#7b3f00;--accent:#f4c95d;--bg:#fff8f0;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Arial;background:linear-gradient(180deg,#fffaf0,#fffefb);color:#222;margin:0;padding:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .app{width:100%;max-width:920px;margin:24px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.08);overflow:hidden;background:#fff}
+    header{padding:28px 24px;background:var(--primary);color:white}
+    header h1{margin:0;font-size:20px}
+    header p{margin:6px 0 0;opacity:.95}
+
+    main{padding:20px}
+    .screen{display:none}
+    .screen.active{display:block}
+
+    .center{display:flex;flex-direction:column;align-items:center;gap:12px}
+
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;border:0;cursor:pointer}
+    .btn-primary{background:var(--primary);color:white}
+    .btn-outline{background:transparent;border:1px solid #eee}
+    .big{font-size:18px;padding:14px 20px}
+
+    /* Menu grid */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .card{background:#fff8f0;border-radius:10px;padding:14px;border:1px solid #f0e6dc}
+    .card h3{margin:0 0 6px;font-size:16px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* item row */
+    .item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #f0e6dc}
+    .item:last-child{border-bottom:0}
+    .count{display:flex;align-items:center;gap:8px}
+    .count button{width:34px;height:34px;border-radius:8px;border:1px solid #ddd;background:white;cursor:pointer}
+    .count .n{min-width:36px;text-align:center}
+
+    /* cart */
+    .cart-list{margin-bottom:12px}
+    .cart-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3efe8}
+
+    footer.actions{padding:16px;border-top:1px solid #f0e6dc;display:flex;justify-content:space-between;align-items:center}
+
+    form.row{display:flex;gap:10px;flex-wrap:wrap}
+    input,select,textarea{padding:10px;border-radius:8px;border:1px solid #ddd;width:100%}
+
+    .back-link{background:transparent;border:0;color:var(--primary);cursor:pointer}
+
+    /* responsive tweaks */
+    @media (max-width:520px){header{padding:18px} .app{margin:8px} .grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Kantin Ibu Erny Sangari</h1>
+      <p>Pindai QR Code di meja Anda untuk mulai memesan — atau gunakan halaman ini.</p>
+    </header>
+
+    <main>
+      <!-- HALAMAN 1 - Beranda -->
+      <section id="home" class="screen active">
+        <div class="center">
+          <h2>Selamat datang di kantin Ibu Erny Sangari</h2>
+          <p>Pindai QR Code di meja Anda untuk mulai memesan</p>
+          <button class="btn btn-primary big" onclick="go('menu')">MENU</button>
+        </div>
+      </section>
+
+      <!-- HALAMAN 2 - Menu Utama -->
+      <section id="menu" class="screen">
+        <h2>Menu</h2>
+        <p>Pilih kategori menu di bawah ini</p>
+        <div style="display:flex;gap:12px;margin:12px 0;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="go('makanan')">Makanan</button>
+          <button class="btn btn-primary" onclick="go('goreng')">Gorengan</button>
+          <button class="btn btn-primary" onclick="go('minuman')">Minuman</button>
+          <button class="btn" onclick="go('cart')">Lihat Keranjang (<span id="cart-count">0</span>)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>Makanan Populer</h3>
+            <p>Udang, Cumi, Ayam Bakar, Ayam Serundeng...</p>
+          </div>
+          <div class="card">
+            <h3>Gorengan</h3>
+            <p>Perkedel Jagung, Tahu Balado</p>
+          </div>
+          <div class="card">
+            <h3>Minuman</h3>
+            <p>Kopi, Teh, Maca, Nutrisari, Cokelat</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 3 - Makanan -->
+      <section id="makanan" class="screen">
+        <button class="back-link" onclick="go('menu')">← Kembali</button>
+        <h2>Makanan</h2>
+        <div class="card">
+          <div class="item"><div>
+            <strong>Udang</strong><div style="font-size:13px;color:var(--muted)">Rp 28.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('udang',-1)">-</button><div class="n" id="n-udang">0</div><button onclick="changeQty('udang',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Cumi</strong><div style="font-size:13px;color:var(--muted)">Rp 30.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('cumi',-1)">-</button><div class="n" id="n-cumi">0</div><button onclick="changeQty('cumi',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Ayam Bakar</strong><div style="font-size:13px;color:var(--muted)">Rp 20.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('ayam_bakar',-1)">-</button><div class="n" id="n-ayam_bakar">0</div><button onclick="changeQty('ayam_bakar',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Ayam Serundeng</strong><div style="font-size:13px;color:var(--muted)">Rp 22.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('ayam_serundeng',-1)">-</button><div class="n" id="n-ayam_serundeng">0</div><button onclick="changeQty('ayam_serundeng',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Ayam Asam Manis</strong><div style="font-size:13px;color:var(--muted)">Rp 22.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('ayam_asam',-1)">-</button><div class="n" id="n-ayam_asam">0</div><button onclick="changeQty('ayam_asam',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Ayam Saos</strong><div style="font-size:13px;color:var(--muted)">Rp 21.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('ayam_saos',-1)">-</button><div class="n" id="n-ayam_saos">0</div><button onclick="changeQty('ayam_saos',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Sayur Bihun</strong><div style="font-size:13px;color:var(--muted)">Rp 12.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('sayur_bihun',-1)">-</button><div class="n" id="n-sayur_bihun">0</div><button onclick="changeQty('sayur_bihun',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Ikan Saus</strong><div style="font-size:13px;color:var(--muted)">Rp 25.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('ikan_saus',-1)">-</button><div class="n" id="n-ikan_saus">0</div><button onclick="changeQty('ikan_saus',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Sate Tindarung</strong><div style="font-size:13px;color:var(--muted)">Rp 18.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('sate_tindarung',-1)">-</button><div class="n" id="n-sate_tindarung">0</div><button onclick="changeQty('sate_tindarung',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Nila Bakar Rica</strong><div style="font-size:13px;color:var(--muted)">Rp 30.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('nila_bakar',-1)">-</button><div class="n" id="n-nila_bakar">0</div><button onclick="changeQty('nila_bakar',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Ikang Santang</strong><div style="font-size:13px;color:var(--muted)">Rp 28.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('ikang_santang',-1)">-</button><div class="n" id="n-ikang_santang">0</div><button onclick="changeQty('ikang_santang',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Telur Orak Arik</strong><div style="font-size:13px;color:var(--muted)">Rp 10.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('telur_orak',-1)">-</button><div class="n" id="n-telur_orak">0</div><button onclick="changeQty('telur_orak',1)">+</button></div>
+          </div>
+
+        </div>
+        <div style="margin-top:12px"><button class="btn btn-primary" onclick="go('cart')">Lihat Keranjang</button></div>
+      </section>
+
+      <!-- HALAMAN 4 - Gorengan -->
+      <section id="goreng" class="screen">
+        <button class="back-link" onclick="go('menu')">← Kembali</button>
+        <h2>Gorengan</h2>
+        <div class="card">
+          <div class="item"><div>
+            <strong>Perkedel Jagung</strong><div style="font-size:13px;color:var(--muted)">Rp 6.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('perkedel_jagung',-1)">-</button><div class="n" id="n-perkedel_jagung">0</div><button onclick="changeQty('perkedel_jagung',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Tahu Balado</strong><div style="font-size:13px;color:var(--muted)">Rp 5.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('tahu_balado',-1)">-</button><div class="n" id="n-tahu_balado">0</div><button onclick="changeQty('tahu_balado',1)">+</button></div>
+          </div>
+        </div>
+        <div style="margin-top:12px"><button class="btn btn-primary" onclick="go('cart')">Lihat Keranjang</button></div>
+      </section>
+
+      <!-- HALAMAN 5 - Minuman -->
+      <section id="minuman" class="screen">
+        <button class="back-link" onclick="go('menu')">← Kembali</button>
+        <h2>Minuman</h2>
+        <div class="card">
+          <div class="item"><div>
+            <strong>Espresso (Panas)</strong><div style="font-size:13px;color:var(--muted)">Rp 15.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('espresso_panas',-1)">-</button><div class="n" id="n-espresso_panas">0</div><button onclick="changeQty('espresso_panas',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Kopi</strong><div style="font-size:13px;color:var(--muted)">Rp 10.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('kopi',-1)">-</button><div class="n" id="n-kopi">0</div><button onclick="changeQty('kopi',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Teh</strong><div style="font-size:13px;color:var(--muted)">Rp 8.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('teh',-1)">-</button><div class="n" id="n-teh">0</div><button onclick="changeQty('teh',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Maca</strong><div style="font-size:13px;color:var(--muted)">Rp 9.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('maca',-1)">-</button><div class="n" id="n-maca">0</div><button onclick="changeQty('maca',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Nutrisari</strong><div style="font-size:13px;color:var(--muted)">Rp 7.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('nutrisari',-1)">-</button><div class="n" id="n-nutrisari">0</div><button onclick="changeQty('nutrisari',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Cokelat</strong><div style="font-size:13px;color:var(--muted)">Rp 9.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('cokelat',-1)">-</button><div class="n" id="n-cokelat">0</div><button onclick="changeQty('cokelat',1)">+</button></div>
+          </div>
+
+          <div class="item"><div>
+            <strong>Original</strong><div style="font-size:13px;color:var(--muted)">Rp 6.000</div>
+          </div>
+          <div class="count"> <button onclick="changeQty('original',-1)">-</button><div class="n" id="n-original">0</div><button onclick="changeQty('original',1)">+</button></div>
+          </div>
+
+        </div>
+        <div style="margin-top:12px"><button class="btn btn-primary" onclick="go('cart')">Lihat Keranjang</button></div>
+      </section>
+
+      <!-- HALAMAN 6 - Keranjang -->
+      <section id="cart" class="screen">
+        <button class="back-link" onclick="go('menu')">← Kembali ke Menu</button>
+        <h2>Keranjang Pesanan Anda</h2>
+        <div id="cart-list" class="cart-list"></div>
+        <div style="margin-top:12px">Total: <strong id="cart-total">Rp 0</strong></div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="go('checkout')">Pesan Sekarang</button>
+          <button class="btn" onclick="clearCart()">Batal / Kosongkan</button>
+        </div>
+      </section>
+
+      <!-- HALAMAN 7 - Checkout -->
+      <section id="checkout" class="screen">
+        <button class="back-link" onclick="go('cart')">← Kembali</button>
+        <h2>Checkout Pesanan</h2>
+        <form id="checkout-form" onsubmit="confirmOrder(event)">
+          <div class="row">
+            <div style="flex:1;min-width:220px">
+              <label>Nama Pembeli</label>
+              <input id="buyer-name" type="text" placeholder="Nama..." required />
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label>Nomor Meja</label>
+              <input id="table-number" type="text" placeholder="Contoh: 5" required />
+            </div>
+          </div>
+
+          <h3 style="margin-top:12px">Ringkasan Pesanan</h3>
+          <div id="summary-list" style="margin-bottom:12px"></div>
+          <div>Total: <strong id="summary-total">Rp 0</strong></div>
+
+          <div style="margin-top:12px"><button class="btn btn-primary" type="submit">Konfirmasi Pesanan</button></div>
+        </form>
+      </section>
+
+    </main>
+
+    <footer class="actions">
+      <div>Made for Kantin Ibu Erny Sangari</div>
+      <div><small style="color:var(--muted)">Gunakan tombol di atas untuk navigasi — jumlah di-update otomatis</small></div>
+    </footer>
+  </div>
+
+  <script>
+    // Data menu
+    const MENU = {
+      udang:{name:'Udang',price:28000},
+      cumi:{name:'Cumi',price:30000},
+      ayam_bakar:{name:'Ayam Bakar',price:20000},
+      ayam_serundeng:{name:'Ayam Serundeng',price:22000},
+      ayam_asam:{name:'Ayam Asam Manis',price:22000},
+      ayam_saos:{name:'Ayam Saos',price:21000},
+      sayur_bihun:{name:'Sayur Bihun',price:12000},
+      ikan_saus:{name:'Ikan Saus',price:25000},
+      sate_tindarung:{name:'Sate Tindarung',price:18000},
+      nila_bakar:{name:'Nila Bakar Rica',price:30000},
+      ikang_santang:{name:'Ikang Santang',price:28000},
+      telur_orak:{name:'Telur Orak Arik',price:10000},
+      perkedel_jagung:{name:'Perkedel Jagung',price:6000},
+      tahu_balado:{name:'Tahu Balado',price:5000},
+      espresso_panas:{name:'Espresso (Panas)',price:15000},
+      kopi:{name:'Kopi',price:10000},
+      teh:{name:'Teh',price:8000},
+      maca:{name:'Maca',price:9000},
+      nutrisari:{name:'Nutrisari',price:7000},
+      cokelat:{name:'Cokelat',price:9000},
+      original:{name:'Original',price:6000}
+    };
+
+    // cart holds quantities
+    const cart = {};
+
+    function go(id){
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      refreshCartUI();
+      if(id==='cart') renderCart();
+      if(id==='checkout') renderSummary();
+    }
+
+    function changeQty(key,delta){
+      const nEl = document.getElementById('n-'+key);
+      let cur = cart[key]||0;
+      cur += delta;
+      if(cur<0) cur=0;
+      cart[key]=cur;
+      nEl.textContent = cur;
+      // remove zero entries from cart (keep as zero in UI but not in list)
+      if(cart[key]===0) delete cart[key];
+      refreshCartUI();
+    }
+
+    function refreshCartUI(){
+      // update all counters from cart
+      Object.keys(MENU).forEach(k=>{
+        const el = document.getElementById('n-'+k);
+        if(el){ el.textContent = cart[k]||0 }
+      });
+      // cart count
+      const totalCount = Object.values(cart).reduce((s,v)=>s+v,0);
+      document.getElementById('cart-count').textContent = totalCount;
+    }
+
+    function renderCart(){
+      const list = document.getElementById('cart-list');
+      list.innerHTML='';
+      let total = 0;
+      if(Object.keys(cart).length===0){ list.innerHTML='<div class="card">Keranjang kosong</div>'; document.getElementById('cart-total').textContent = formatRupiah(0); return }
+      Object.keys(cart).forEach(k=>{
+        const qty = cart[k];
+        const price = MENU[k].price;
+        const row = document.createElement('div'); row.className='cart-row';
+        row.innerHTML = `<div>${MENU[k].name} × ${qty}</div><div>Rp ${price.toLocaleString()} × ${qty} = Rp ${ (price*qty).toLocaleString() }</div>`;
+        list.appendChild(row);
+        total += price*qty;
+      });
+      document.getElementById('cart-total').textContent = formatRupiah(total);
+    }
+
+    function clearCart(){
+      if(!confirm('Kosongkan keranjang?')) return;
+      // set all counters to zero
+      Object.keys(MENU).forEach(k=>{ const el=document.getElementById('n-'+k); if(el) el.textContent='0'; });
+      for(const k in cart) delete cart[k];
+      refreshCartUI();
+      renderCart();
+    }
+
+    function renderSummary(){
+      const el = document.getElementById('summary-list'); el.innerHTML='';
+      let total=0;
+      if(Object.keys(cart).length===0){ el.innerHTML='<div class="card">Belum ada item di keranjang</div>'; document.getElementById('summary-total').textContent = formatRupiah(0); return }
+      Object.keys(cart).forEach(k=>{
+        const qty = cart[k];
+        const price = MENU[k].price;
+        const row = document.createElement('div'); row.style.padding='6px 0'; row.textContent = `${MENU[k].name} — Rp ${price.toLocaleString()} × ${qty} = Rp ${(price*qty).toLocaleString()}`;
+        el.appendChild(row);
+        total += price*qty;
+      });
+      document.getElementById('summary-total').textContent = formatRupiah(total);
+    }
+
+    function formatRupiah(n){ return 'Rp '+ (Number(n)||0).toLocaleString(); }
+
+    function confirmOrder(e){
+      e.preventDefault();
+      const name = document.getElementById('buyer-name').value.trim();
+      const table = document.getElementById('table-number').value.trim();
+      if(!name || !table){ alert('Lengkapi nama dan nomor meja.'); return }
+      if(Object.keys(cart).length===0){ alert('Keranjang kosong. Pilih beberapa menu terlebih dahulu.'); return }
+      // calculate total
+      let total=0; Object.keys(cart).forEach(k=> total += MENU[k].price * cart[k]);
+      // show confirmation message
+      alert(`Terima kasih ${name}!\nPesanan anda (Total: ${formatRupiah(total)}) sedang diproses untuk meja ${table}.`);
+      // simple reset after confirmation
+      // keep a small receipt object (could be saved or printed)
+      const receipt = {
+        buyer:name,table:table,items:JSON.parse(JSON.stringify(cart)),total:total,date:new Date().toISOString()
+      };
+      console.log('Receipt',receipt);
+      // reset
+      clearCart();
+      // go to home or menu
+      go('home');
+    }
+
+    // initialize counters present in DOM to 0
+    document.addEventListener('DOMContentLoaded',()=>{
+      Object.keys(MENU).forEach(k=>{ const el = document.getElementById('n-'+k); if(el) el.textContent='0' });
+      refreshCartUI();
+    });
+  </script>
+</body>
+</html>
